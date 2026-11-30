@@ -1,218 +1,182 @@
-
 // =============================================
 // CONFIGURACIÓN GLOBAL DE SUPABASE
 // =============================================
 const SUPABASE_URL = 'https://qprlctybnsdivacitaly.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_wV5PE-pPmrTQH0QkI7IjAw_MsJ_eSUB';
+const SUPABASE_KEY = 'sb_publishable_wV5PE-pPmrTQH0QkI7IjAw_MsJ_eSUB'; // <-- REEMPLAZA ESTO CON TU CLAVE REAL
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = (window.supabase && SUPABASE_KEY !== 'PEGA_AQUI_TU_ANON_PUBLIC_KEY_DE_SUPABASE' && SUPABASE_KEY.trim() !== '')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;  
+
 
 // Evento principal: se ejecuta cuando la página carga completamente
 document.addEventListener('DOMContentLoaded', () => {
+  if (!db) {
+    const aviso = document.createElement('div');
+    aviso.textContent = 'Error de conexión: Verifica que hayas pegado tu SUPABASE_KEY y cargado el script de Supabase en el HTML.';
+    aviso.style.cssText = 'background:#dc2626;color:#fff;padding:12px;text-align:center;font-weight:bold;position:relative;z-index:9999;';
+    document.body.prepend(aviso);
+    return;
+  }
+
   initLoginModule();
   initSolicitudModule();
   initCuentaModule();
   initPreappModule();
   initTarjetaModule();
+  initThemeButton();
 });
+
 
 // =============================================
 // 1. MÓDULO: LOGIN (login-form -> TB_Usuario)
 // =============================================
-// Referencias a los elementos del DOM// Referencias a los elementos del DOM (Búsqueda adaptada a login-form y banca-form)
-const formulario = document.getElementById('login-form') || document.getElementById('preapp-form') || document.querySelector('form');
-const tabla = document.getElementById('tabla');
-const btnCancelar = document.getElementById('btnCancelar');
-const campoId = document.getElementById('id');
+function initLoginModule() {
+  const formulario = document.getElementById('login-form');
+  if (!formulario) return;
 
-// Campos Persona
-const campoDocumento = document.getElementById('documento') || document.getElementById('doc-num');
-const campoClavePersona = document.getElementById('clavePersona');
+  const tabla = document.getElementById('tabla');
+  const btnCancelar = document.getElementById('btnCancelar');
+  const campoId = document.getElementById('id');
 
-// Campos Empresa
-const campoRuc = document.getElementById('ruc');
-const campoUsuarioEmpresa = document.getElementById('usuarioEmpresa');
-const campoClaveEmpresa = document.getElementById('claveEmpresa');
+  const campoDocumento = document.getElementById('documento') || document.getElementById('doc-num');
+  const campoClavePersona = document.getElementById('clavePersona');
+  const campoRuc = document.getElementById('ruc');
+  const campoUsuarioEmpresa = document.getElementById('usuarioEmpresa');
+  const campoClaveEmpresa = document.getElementById('claveEmpresa');
 
-// Paneles / Pestañas
-const panePersona = document.getElementById('pane-persona');
-const paneEmpresa = document.getElementById('pane-empresa');
-const btnTabPersona = document.getElementById('tab-persona');
-const btnTabEmpresa = document.getElementById('tab-empresa');
+  const panePersona = document.getElementById('pane-persona');
+  const paneEmpresa = document.getElementById('pane-empresa');
+  const btnTabPersona = document.getElementById('tab-persona');
+  const btnTabEmpresa = document.getElementById('tab-empresa');
 
-let usuarios = [];
-let tipoCuentaActual = 'Persona'; // Estado por defecto
+  let usuarios = [];
+  let tipoCuentaActual = 'Persona';
 
-// 1. Cambiar entre pestañas Persona y Empresa (Ajustando 'required' dinámicamente)
-function seleccionarTab(tipo) {
-  tipoCuentaActual = tipo;
-  
-  if (tipo === 'Persona') {
-    if (panePersona) panePersona.style.display = 'block';
-    if (paneEmpresa) paneEmpresa.style.display = 'none';
-    if (btnTabPersona) btnTabPersona.classList.add('active');
-    if (btnTabEmpresa) btnTabEmpresa.classList.remove('active');
+  function seleccionarTab(tipo) {
+    tipoCuentaActual = tipo;
+    if (tipo === 'Persona') {
+      if (panePersona) panePersona.style.display = 'block';
+      if (paneEmpresa) paneEmpresa.style.display = 'none';
+      if (btnTabPersona) btnTabPersona.classList.add('active');
+      if (btnTabEmpresa) btnTabEmpresa.classList.remove('active');
 
-    // Manejo de validaciones HTML5 para que no bloquee el envío
-    if (campoDocumento) campoDocumento.required = true;
-    if (campoClavePersona) campoClavePersona.required = true;
-    if (campoRuc) campoRuc.required = false;
-    if (campoUsuarioEmpresa) campoUsuarioEmpresa.required = false;
-    if (campoClaveEmpresa) campoClaveEmpresa.required = false;
-  } else {
-    if (panePersona) panePersona.style.display = 'none';
-    if (paneEmpresa) paneEmpresa.style.display = 'block';
-    if (btnTabEmpresa) btnTabEmpresa.classList.add('active');
-    if (btnTabPersona) btnTabPersona.classList.remove('active');
+      if (campoDocumento) campoDocumento.required = true;
+      if (campoClavePersona) campoClavePersona.required = true;
+      if (campoRuc) campoRuc.required = false;
+      if (campoUsuarioEmpresa) campoUsuarioEmpresa.required = false;
+      if (campoClaveEmpresa) campoClaveEmpresa.required = false;
+    } else {
+      if (panePersona) panePersona.style.display = 'none';
+      if (paneEmpresa) paneEmpresa.style.display = 'block';
+      if (btnTabEmpresa) btnTabEmpresa.classList.add('active');
+      if (btnTabPersona) btnTabPersona.classList.remove('active');
 
-    // Manejo de validaciones HTML5
-    if (campoDocumento) campoDocumento.required = false;
-    if (campoClavePersona) campoClavePersona.required = false;
-    if (campoRuc) campoRuc.required = true;
-    if (campoUsuarioEmpresa) campoUsuarioEmpresa.required = true;
-    if (campoClaveEmpresa) campoClaveEmpresa.required = true;
+      if (campoDocumento) campoDocumento.required = false;
+      if (campoClavePersona) campoClavePersona.required = false;
+      if (campoRuc) campoRuc.required = true;
+      if (campoUsuarioEmpresa) campoUsuarioEmpresa.required = true;
+      if (campoClaveEmpresa) campoClaveEmpresa.required = true;
+    }
   }
-}
 
-// Escuchadores de eventos para las pestañas
-if (btnTabPersona) btnTabPersona.addEventListener('click', () => seleccionarTab('Persona'));
-if (btnTabEmpresa) btnTabEmpresa.addEventListener('click', () => seleccionarTab('Empresa'));
+  if (btnTabPersona) btnTabPersona.addEventListener('click', () => seleccionarTab('Persona'));
+  if (btnTabEmpresa) btnTabEmpresa.addEventListener('click', () => seleccionarTab('Empresa'));
 
-// Exponer función globalmente si usas onclick="switchFormTab('persona')" en HTML
-window.switchFormTab = function(tipo) {
-  seleccionarTab(tipo === 'persona' ? 'Persona' : 'Empresa');
-};
+  window.switchFormTab = function(tipo) {
+    seleccionarTab(tipo === 'persona' ? 'Persona' : 'Empresa');
+  };
 
-// 2. Listar usuarios desde Supabase
-async function listar() {
-  if (!tabla) return;
-  
-  const client = window.db || window.supabase;
-  if (!client) return console.error('Cliente de Supabase no encontrado');
+  async function listar() {
+    if (!tabla) return;
+    const { data, error } = await db.from('TB_Usuario').select('*').order('id', { ascending: false });
 
-  const { data, error } = await client
-    .from('TB_Usuario')
-    .select('*')
-    .order('id', { ascending: false });
+    if (error) return alert('Error al leer usuarios: ' + error.message);
 
- if (res.error) {
-      return alert('Error al guardar: ' + res.error.message);
+    if (!data || data.length === 0) {
+      tabla.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px;">No hay usuarios registrados</td></tr>';
+      return;
     }
 
-  if (!data || data.length === 0) {
-    tabla.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px;">No hay usuarios registrados</td></tr>';
-    return;
+    usuarios = data;
+    tabla.innerHTML = '';
+    data.forEach(usr => {
+      tabla.innerHTML += `
+        <tr>
+          <td>${usr.tipo_cuenta || 'Persona'}</td>
+          <td>${usr.documento || '-'}</td>
+          <td>${usr.ruc || '-'}</td>
+          <td>${usr.usuario || '-'}</td>
+          <td>
+            <button type="button" onclick="editarUsuario(${usr.id})">Editar</button>
+            <button type="button" onclick="eliminarUsuario(${usr.id})">Eliminar</button>
+          </td>
+        </tr>`;
+    });
   }
-
-  usuarios = data;
-  tabla.innerHTML = '';
-  data.forEach(usr => {
-    tabla.innerHTML += `
-      <tr>
-        <td>${usr.tipo_cuenta || 'Persona'}</td>
-        <td>${usr.documento || '-'}</td>
-        <td>${usr.ruc || '-'}</td>
-        <td>${usr.usuario || '-'}</td>
-        <td>
-          <button type="button" onclick="editarUsuario(${usr.id})">Editar</button>
-          <button type="button" onclick="eliminarUsuario(${usr.id})">Eliminar</button>
-        </td>
-      </tr>`;
-  });
-}
-
-// 3. Guardar / Actualizar Usuario en Supabase
-if (formulario) {
   formulario.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const client = window.db || window.supabase;
-    if (!client) return alert('Error: Cliente de Supabase no inicializado');
+
 
     const esPersona = tipoCuentaActual === 'Persona';
 
-    // Construcción del payload enviando valores explícitos (o null para campos no usados)
+    
     const usuarioPayload = {
       tipo_cuenta: tipoCuentaActual,
       documento: esPersona && campoDocumento ? campoDocumento.value.trim() : null,
       ruc: !esPersona && campoRuc ? campoRuc.value.trim() : null,
       usuario: !esPersona && campoUsuarioEmpresa ? campoUsuarioEmpresa.value.trim() : null,
-      clave: esPersona 
-        ? (campoClavePersona ? campoClavePersona.value.trim() : null) 
+      clave: esPersona
+        ? (campoClavePersona ? campoClavePersona.value.trim() : null)
         : (campoClaveEmpresa ? campoClaveEmpresa.value.trim() : null)
     };
 
-    let res;
-    if (campoId && campoId.value !== '') {
-      res = await client
-        .from('TB_Usuario')
-        .update(usuarioPayload)
-        .eq('id', campoId.value)
-        .select();
-    } else {
-      res = await client
-        .from('TB_Usuario')
-        .insert([usuarioPayload])
-        .select();
-    }
+    const idVal = campoId ? campoId.value : '';
+    const res = idVal !== ''
+      ? await db.from('TB_Usuario').update(usuarioPayload).eq('id', idVal).select()
+      : await db.from('TB_Usuario').insert([usuarioPayload]).select();
 
-   if (res.error) {
-      return alert('Error al guardar: ' + res.error.message);
-    }
-    
+    if (res.error) return alert('Error al guardar: ' + res.error.message);
+
     alert('¡Guardado exitosamente en Supabase!');
     limpiar();
     listar();
   });
-}
+  window.editarUsuario = function(id) {
+    const usr = usuarios.find(u => u.id === id);
+    if (!usr) return;
 
-// 4. Cargar usuario en el formulario para editar
-window.editarUsuario = function(id) {
-  const usr = usuarios.find(u => u.id === id);
-  if (!usr) return;
+    if (campoId) campoId.value = usr.id;
+    seleccionarTab(usr.tipo_cuenta || 'Persona');
 
-  if (campoId) campoId.value = usr.id;
-  seleccionarTab(usr.tipo_cuenta || 'Persona');
+    if (usr.tipo_cuenta === 'Persona') {
+      if (campoDocumento) campoDocumento.value = usr.documento || '';
+      if (campoClavePersona) campoClavePersona.value = usr.clave || '';
+    } else {
+      if (campoRuc) campoRuc.value = usr.ruc || '';
+      if (campoUsuarioEmpresa) campoUsuarioEmpresa.value = usr.usuario || '';
+      if (campoClaveEmpresa) campoClaveEmpresa.value = usr.clave || '';
+    }
+    if (btnCancelar) btnCancelar.classList.remove('oculto');
+  };
 
-  if (usr.tipo_cuenta === 'Persona') {
-    if (campoDocumento) campoDocumento.value = usr.documento || '';
-    if (campoClavePersona) campoClavePersona.value = usr.clave || '';
-  } else {
-    if (campoRuc) campoRuc.value = usr.ruc || '';
-    if (campoUsuarioEmpresa) campoUsuarioEmpresa.value = usr.usuario || '';
-    if (campoClaveEmpresa) campoClaveEmpresa.value = usr.clave || '';
+  window.eliminarUsuario = async function(id) {
+    if (!confirm('¿Seguro que deseas eliminar este usuario?')) return;
+    const { error } = await db.from('TB_Usuario').delete().eq('id', id);
+    if (error) return alert('Error al eliminar: ' + error.message);
+    listar();
+  };
+
+  function limpiar() {
+    formulario.reset();
+    if (campoId) campoId.value = '';
+    if (btnCancelar) btnCancelar.classList.add('oculto');
+    seleccionarTab('Persona');
   }
 
-  if (btnCancelar) btnCancelar.classList.remove('oculto');
-};
-
-// 5. Eliminar usuario
-window.eliminarUsuario = async function(id) {
-  if (!confirm('¿Seguro que deseas eliminar este usuario?')) return;
-  const client = window.db || window.supabase;
-  if (!client) return;
-  
-  const { error } = await client.from('TB_Usuario').delete().eq('id', id);
-  if (error) return alert('Error al eliminar: ' + error.message);
-  
+  if (btnCancelar) btnCancelar.addEventListener('click', limpiar);
   listar();
-};
-
-// 6. Limpiar formulario
-function limpiar() {
-  if (formulario) formulario.reset();
-  if (campoId) campoId.value = '';
-  if (btnCancelar) btnCancelar.classList.add('oculto');
-  seleccionarTab('Persona');
 }
-
-if (btnCancelar) btnCancelar.addEventListener('click', limpiar);
-
-// Inicializar lista al cargar el DOM
-document.addEventListener('DOMContentLoaded', () => {
-  listar();
-});
-
-  
 
 // =============================================
 // 2. MÓDULO: SOLICITUD DE INFORMACIÓN (formulario -> TB_Solicitud)
@@ -237,7 +201,7 @@ function initSolicitudModule() {
     if (!tabla) return;
     const { data, error } = await db.from('TB_Solicitud').select('*').order('id', { ascending: false });
     if (error) return alert('Error al leer: ' + error.message);
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
       tabla.innerHTML = '<tr><td colspan="4">No hay solicitudes registradas</td></tr>';
       return;
     }
@@ -250,8 +214,8 @@ function initSolicitudModule() {
           <td>${sol.razon_social}</td>
           <td>${sol.solucion}</td>
           <td>
-            <button onclick="editarSolicitud(${sol.id})">Editar</button>
-            <button onclick="eliminarSolicitud(${sol.id})">Eliminar</button>
+            <button type="button" onclick="editarSolicitud(${sol.id})">Editar</button>
+            <button type="button" onclick="eliminarSolicitud(${sol.id})">Eliminar</button>
           </td>
         </tr>`;
     });
@@ -265,11 +229,13 @@ function initSolicitudModule() {
       solucion: campoSolucion.value
     };
 
-    let res = campoId.value === '' 
-      ? await db.from('TB_Solicitud').insert(solicitud)
-      : await db.from('TB_Solicitud').update(solicitud).eq('id', campoId.value);
+    const idVal = campoId ? campoId.value : '';
+    const res = idVal === ''
+      ? await db.from('TB_Solicitud').insert([solicitud])
+      : await db.from('TB_Solicitud').update(solicitud).eq('id', idVal);
 
     if (res.error) return alert('Error al guardar: ' + res.error.message);
+    alert('¡Solicitud guardada con éxito!');
     if (mensajeOk) mensajeOk.classList.add('show');
     limpiar();
     listar();
@@ -277,7 +243,8 @@ function initSolicitudModule() {
 
   window.editarSolicitud = function(id) {
     const sol = solicitudes.find(s => s.id === id);
-    campoId.value = sol.id;
+    if (!sol) return;
+    if (campoId) campoId.value = sol.id;
     campoRuc.value = sol.ruc;
     campoRazonSocial.value = sol.razon_social;
     campoSolucion.value = sol.solucion;
@@ -295,7 +262,7 @@ function initSolicitudModule() {
 
   function limpiar() {
     formulario.reset();
-    campoId.value = '';
+    if (campoId) campoId.value = '';
     if (titulo) titulo.textContent = 'Quiero más información';
     if (btnCancelar) btnCancelar.classList.add('oculto');
   }
@@ -329,7 +296,7 @@ function initCuentaModule() {
     if (!tabla) return;
     const { data, error } = await db.from('TB_Cuenta').select('*').order('id', { ascending: false });
     if (error) return alert('Error al leer: ' + error.message);
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
       tabla.innerHTML = '<tr><td colspan="6">No hay cuentas registradas</td></tr>';
       return;
     }
@@ -344,8 +311,8 @@ function initCuentaModule() {
           <td>${cta.correo}</td>
           <td>${cta.tipo_cuenta}</td>
           <td>
-            <button onclick="editarCuenta(${cta.id})">Editar</button>
-            <button onclick="eliminarCuenta(${cta.id})">Eliminar</button>
+            <button type="button" onclick="editarCuenta(${cta.id})">Editar</button>
+            <button type="button" onclick="eliminarCuenta(${cta.id})">Eliminar</button>
           </td>
         </tr>`;
     });
@@ -361,13 +328,17 @@ function initCuentaModule() {
       tipo_cuenta: campoTipoCuenta.value
     };
 
-    let res = campoId.value === '' 
-      ? await db.from('TB_Cuenta').insert(registro)
-      : await db.from('TB_Cuenta').update(registro).eq('id', campoId.value);
+    const idVal = campoId ? campoId.value : '';
+    const res = idVal === ''
+      ? await db.from('TB_Cuenta').insert([registro])
+      : await db.from('TB_Cuenta').update(registro).eq('id', idVal);
 
     if (res.error) return alert('Error al guardar: ' + res.error.message);
+
+    const msg = idVal === '' ? '¡Cuenta registrada con éxito!' : '¡Cuenta actualizada con éxito!';
+    alert(msg);
     if (resultado) {
-      resultado.textContent = campoId.value === '' ? '¡Cuenta registrada con éxito!' : '¡Cuenta actualizada con éxito!';
+      resultado.textContent = msg;
       resultado.classList.add('show');
     }
     limpiar();
@@ -376,7 +347,8 @@ function initCuentaModule() {
 
   window.editarCuenta = function(id) {
     const cta = cuentas.find(c => c.id === id);
-    campoId.value = cta.id;
+    if (!cta) return;
+    if (campoId) campoId.value = cta.id;
     campoNombre.value = cta.nombre_completo;
     campoDni.value = cta.dni;
     campoCelular.value = cta.celular;
@@ -396,7 +368,7 @@ function initCuentaModule() {
 
   function limpiar() {
     formulario.reset();
-    campoId.value = '';
+    if (campoId) campoId.value = '';
     if (titulo) titulo.textContent = 'Apertura de Cuenta';
     if (btnCancelar) btnCancelar.classList.add('oculto');
   }
@@ -436,7 +408,7 @@ function initPreappModule() {
     if (!tabla) return;
     const { data, error } = await db.from('TB_Preevaluacion').select('*').order('id', { ascending: false });
     if (error) return alert('Error al leer: ' + error.message);
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
       tabla.innerHTML = '<tr><td colspan="3">No hay preevaluaciones registradas</td></tr>';
       return;
     }
@@ -448,8 +420,8 @@ function initPreappModule() {
           <td>${item.tipo_documento}</td>
           <td>${item.numero_documento}</td>
           <td>
-            <button onclick="editarPreapp(${item.id})">Editar</button>
-            <button onclick="eliminarPreapp(${item.id})">Eliminar</button>
+            <button type="button" onclick="editarPreapp(${item.id})">Editar</button>
+            <button type="button" onclick="eliminarPreapp(${item.id})">Eliminar</button>
           </td>
         </tr>`;
     });
@@ -462,13 +434,17 @@ function initPreappModule() {
       numero_documento: campoDocNum.value.trim()
     };
 
-    let res = campoId.value === '' 
-      ? await db.from('TB_Preevaluacion').insert(registro)
-      : await db.from('TB_Preevaluacion').update(registro).eq('id', campoId.value);
+    const idVal = campoId ? campoId.value : '';
+    const res = idVal === ''
+      ? await db.from('TB_Preevaluacion').insert([registro])
+      : await db.from('TB_Preevaluacion').update(registro).eq('id', idVal);
 
     if (res.error) return alert('Error al guardar: ' + res.error.message);
+
+    const msg = idVal === '' ? '¡Consulta registrada correctamente!' : '¡Consulta actualizada correctamente!';
+    alert(msg);
     if (resultado) {
-      resultado.textContent = campoId.value === '' ? '¡Consulta registrada correctamente!' : '¡Consulta actualizada correctamente!';
+      resultado.textContent = msg;
       resultado.classList.add('show');
     }
     limpiar();
@@ -477,7 +453,8 @@ function initPreappModule() {
 
   window.editarPreapp = function(id) {
     const item = preevaluaciones.find(p => p.id === id);
-    campoId.value = item.id;
+    if (!item) return;
+    if (campoId) campoId.value = item.id;
     campoDocType.value = item.tipo_documento;
     campoDocNum.value = item.numero_documento;
     if (titulo) titulo.textContent = 'Editando consulta';
@@ -494,7 +471,7 @@ function initPreappModule() {
 
   function limpiar() {
     formulario.reset();
-    campoId.value = '';
+    if (campoId) campoId.value = '';
     if (titulo) titulo.textContent = 'Consulta de Preevaluación';
     if (btnCancelar) btnCancelar.classList.add('oculto');
   }
@@ -527,7 +504,7 @@ function initTarjetaModule() {
     if (!tabla) return;
     const { data, error } = await db.from('TB_Tarjeta').select('*').order('id', { ascending: false });
     if (error) return alert('Error al leer: ' + error.message);
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
       tabla.innerHTML = '<tr><td colspan="5">No hay solicitudes registradas</td></tr>';
       return;
     }
@@ -541,8 +518,8 @@ function initTarjetaModule() {
           <td>S/ ${parseFloat(item.ingresos).toFixed(2)}</td>
           <td>${item.celular}</td>
           <td>
-            <button onclick="editarTarjeta(${item.id})">Editar</button>
-            <button onclick="eliminarTarjeta(${item.id})">Eliminar</button>
+            <button type="button" onclick="editarTarjeta(${item.id})">Editar</button>
+            <button type="button" onclick="eliminarTarjeta(${item.id})">Eliminar</button>
           </td>
         </tr>`;
     });
@@ -557,13 +534,17 @@ function initTarjetaModule() {
       celular: campoCelular.value.trim()
     };
 
-    let res = campoId.value === '' 
-      ? await db.from('TB_Tarjeta').insert(registro)
-      : await db.from('TB_Tarjeta').update(registro).eq('id', campoId.value);
+    const idVal = campoId ? campoId.value : '';
+    const res = idVal === ''
+      ? await db.from('TB_Tarjeta').insert([registro])
+      : await db.from('TB_Tarjeta').update(registro).eq('id', idVal);
 
     if (res.error) return alert('Error al guardar: ' + res.error.message);
+
+    const msg = idVal === '' ? '¡Solicitud enviada correctamente!' : '¡Solicitud actualizada correctamente!';
+    alert(msg);
     if (resultado) {
-      resultado.textContent = campoId.value === '' ? '¡Solicitud enviada correctamente!' : '¡Solicitud actualizada correctamente!';
+      resultado.textContent = msg;
       resultado.classList.add('show');
     }
     limpiar();
@@ -572,7 +553,8 @@ function initTarjetaModule() {
 
   window.editarTarjeta = function(id) {
     const item = tarjetas.find(t => t.id === id);
-    campoId.value = item.id;
+    if (!item) return;
+    if (campoId) campoId.value = item.id;
     campoTipoTarjeta.value = item.tipo_tarjeta;
     campoDni.value = item.dni;
     campoIngresos.value = item.ingresos;
@@ -591,7 +573,7 @@ function initTarjetaModule() {
 
   function limpiar() {
     formulario.reset();
-    campoId.value = '';
+    if (campoId) campoId.value = '';
     if (titulo) titulo.textContent = 'Solicitud de Tarjeta';
     if (btnCancelar) btnCancelar.classList.add('oculto');
   }
@@ -600,183 +582,25 @@ function initTarjetaModule() {
   listar();
 }
 
-// 1. Inicializa Supabase con un nombre distinto a 'supabase' para evitar el error en la línea 1
+// =============================================
+// 6. BOTÓN DE CAMBIO DE TEMA
+// =============================================
+function initThemeButton() {
+  const btn = document.querySelector('#myButton');
+  if (!btn) return;
 
-
-// Cambia esto si tu tabla en Supabase tiene otro nombre
-const TABLA_TARJETAS = "tarjetas";
-
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("tarjeta-form");
-  const tabla = document.getElementById("tabla");
-  const resultDiv = document.getElementById("tarjeta-result");
-  const btnCancelar = document.getElementById("btnCancelar");
-  const titulo = document.getElementById("titulo");
-
-  // Solo ejecuta este bloque si estamos en tarjetas.html (evita errores en otras páginas)
-  if (!form) return;
-
-  // Cargar registros al abrir la página
-  listarTarjetas();
-
-  // Enviar formulario (Crear o Actualizar)
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const id = document.getElementById("id").value;
-    const datos = {
-      tipo_tarjeta: document.getElementById("tipoTarjeta").value,
-      dni: document.getElementById("dni").value.trim(),
-      ingresos: parseFloat(document.getElementById("ingresos").value),
-      celular: document.getElementById("celular").value.trim(),
-    };
-
-    resultDiv.textContent = "Procesando solicitud...";
-
-    try {
-      if (id) {
-        // Actualizar registro existente
-        const { error } = await db.from(TABLA_TARJETAS).update(datos).eq("id", id);
-        if (error) throw error;
-        resultDiv.textContent = "Solicitud actualizada correctamente.";
-      } else {
-        // Insertar nueva solicitud
-        const { error } = await db.from(TABLA_TARJETAS).insert([datos]);
-        if (error) throw error;
-        resultDiv.textContent = "¡Solicitud enviada con éxito!";
-      }
-
-      limpiarFormulario();
-      listarTarjetas();
-    } catch (err) {
-      console.error("Error al guardar:", err);
-      resultDiv.textContent = "Error al guardar: " + err.message;
+  btn.addEventListener('click', () => {
+    if (btn.textContent === 'Oscurecer') {
+      document.body.classList.remove('theme-blue');
+      document.body.classList.add('theme-dark');
+      btn.textContent = 'Azul';
+    } else if (btn.textContent === 'Azul') {
+      document.body.classList.remove('theme-dark');
+      document.body.classList.add('theme-blue');
+      btn.textContent = 'Aclarar';
+    } else {
+      document.body.classList.remove('theme-dark', 'theme-blue');
+      btn.textContent = 'Oscurecer';
     }
   });
-
-  // Botón Cancelar edición
-  if (btnCancelar) {
-    btnCancelar.addEventListener("click", limpiarFormulario);
-  }
-
-  function limpiarFormulario() {
-    form.reset();
-    document.getElementById("id").value = "";
-    if (titulo) titulo.textContent = "Solicitud de Tarjeta";
-    if (btnCancelar) btnCancelar.classList.add("oculto");
-  }
-
-  // Listar registros en <table id="tabla">
-  async function listarTarjetas() {
-    if (!tabla) return;
-
-    const { data, error } = await db
-      .from(TABLA_TARJETAS)
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (error) {
-      console.error("Error al listar:", error);
-      return;
-    }
-
-    let html = `
-      <thead>
-        <tr>
-          <th>Tarjeta</th>
-          <th>DNI</th>
-          <th>Ingresos (S/)</th>
-          <th>Celular</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-    `;
-
-    data.forEach((item) => {
-      html += `
-        <tr>
-          <td>${item.tipo_tarjeta || ""}</td>
-          <td>${item.dni || ""}</td>
-          <td>${item.ingresos || 0}</td>
-          <td>${item.celular || ""}</td>
-          <td>
-            <button type="button" onclick='editarTarjeta(${JSON.stringify(item)})'>Editar</button>
-            <button type="button" onclick="eliminarTarjeta(${item.id})">Eliminar</button>
-          </td>
-        </tr>
-      `;
-    });
-
-    html += `</tbody>`;
-    tabla.innerHTML = html;
-  }
-
-  // Hacer funciones accesibles para los botones de la tabla
-  window.editarTarjeta = (item) => {
-    document.getElementById("id").value = item.id;
-    document.getElementById("tipoTarjeta").value = item.tipo_tarjeta;
-    document.getElementById("dni").value = item.dni;
-    document.getElementById("ingresos").value = item.ingresos;
-    document.getElementById("celular").value = item.celular;
-
-    if (titulo) titulo.textContent = "Editar Solicitud";
-    if (btnCancelar) btnCancelar.classList.remove("oculto");
-  };
-
-  window.eliminarTarjeta = async (id) => {
-    if (!confirm("¿Seguro que deseas eliminar esta solicitud?")) return;
-    const { error } = await db.from(TABLA_TARJETAS).delete().eq("id", id);
-    if (error) {
-      alert("Error al eliminar: " + error.message);
-      return;
-    }
-    listarTarjetas();
-  };
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const btn = document.querySelector('#myButton');
-
-btn.addEventListener('click', () => {
-  if (btn.textContent === 'Oscurecer') {
-    // 1. Pasa a Modo Oscuro
-    document.body.classList.remove('theme-blue');
-    document.body.classList.add('theme-dark');
-    btn.textContent = 'Azul';
-  } else if (btn.textContent === 'Azul') {
-    // 2. Pasa a Modo Azul / Noche
-    document.body.classList.remove('theme-dark');
-    document.body.classList.add('theme-blue');
-    btn.textContent = 'Aclarar';
-  } else {
-    // 3. Pasa a Modo Claro (por defecto)
-    document.body.classList.remove('theme-dark', 'theme-blue');
-    btn.textContent = 'Oscurecer';
-  }
-});
-
-
+}
