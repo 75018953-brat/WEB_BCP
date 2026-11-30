@@ -2,12 +2,11 @@
 // CONFIGURACIÓN GLOBAL DE SUPABASE
 // =============================================
 const SUPABASE_URL = 'https://qprlctybnsdivacitaly.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_wV5PE-pPmrTQH0QkI7IjAw_MsJ_eSUB'; // <-- REEMPLAZA ESTO CON TU CLAVE REAL
+const SUPABASE_KEY = 'sb_publishable_wV5PE-pPmrTQH0QkI7IjAw_MsJ_eSUB';
 
 const db = (window.supabase && SUPABASE_KEY !== 'PEGA_AQUI_TU_ANON_PUBLIC_KEY_DE_SUPABASE' && SUPABASE_KEY.trim() !== '')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-  : null;  
-
+  : null;
 
 // Evento principal: se ejecuta cuando la página carga completamente
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,8 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initPreappModule();
   initTarjetaModule();
   initThemeButton();
+  initPerfilUsuarioModule();
 });
-
 
 // =============================================
 // 1. MÓDULO: LOGIN (login-form -> TB_Usuario)
@@ -114,13 +113,12 @@ function initLoginModule() {
         </tr>`;
     });
   }
+
   formulario.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-
     const esPersona = tipoCuentaActual === 'Persona';
 
-    
     const usuarioPayload = {
       tipo_cuenta: tipoCuentaActual,
       documento: esPersona && campoDocumento ? campoDocumento.value.trim() : null,
@@ -138,10 +136,10 @@ function initLoginModule() {
 
     if (res.error) return alert('Error al guardar: ' + res.error.message);
 
-    alert('¡Guardado exitosamente en Supabase!');
-    limpiar();
-    listar();
+    localStorage.setItem('usuarioDocumento', usuarioPayload.documento || usuarioPayload.ruc || '');
+    window.location.href = 'cuentadeusuario.html';
   });
+
   window.editarUsuario = function(id) {
     const usr = usuarios.find(u => u.id === id);
     if (!usr) return;
@@ -582,6 +580,77 @@ function initTarjetaModule() {
   listar();
 }
 
+// =============================================
+// 6. BOTÓN DE CAMBIO DE TEMA
+// =============================================
+function initThemeButton() {
+  const btn = document.querySelector('#myButton');
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    if (btn.textContent === 'Oscurecer') {
+      document.body.classList.remove('theme-blue');
+      document.body.classList.add('theme-dark');
+      btn.textContent = 'Azul';
+    } else if (btn.textContent === 'Azul') {
+      document.body.classList.remove('theme-dark');
+      document.body.classList.add('theme-blue');
+      btn.textContent = 'Aclarar';
+    } else {
+      document.body.classList.remove('theme-dark', 'theme-blue');
+      btn.textContent = 'Oscurecer';
+    }
+  });
+}
+
+// =============================================
+// 7. MÓDULO: PERFIL DE USUARIO (cuentadeusuario.html)
+// =============================================
+async function initPerfilUsuarioModule() {
+  if (!window.location.pathname.toLowerCase().includes('cuentadeusuario')) return;
+
+  // Traer todas las cuentas reales guardadas en TB_Cuenta de Supabase
+  const { data: listaCuentas, error } = await db
+    .from('TB_Cuenta')
+    .select('*')
+    .order('id', { ascending: false });
+
+  if (error || !listaCuentas || listaCuentas.length === 0) return;
+
+  const docGuardado = localStorage.getItem('usuarioDocumento') || localStorage.getItem('usuarioDoc');
+
+  // Buscar el usuario que inició sesión; si entró directo a la página, muestra el último registrado
+  const clienteActivo = listaCuentas.find(c => String(c.dni).trim() === String(docGuardado).trim()) || listaCuentas[0];
+
+  const elSaludo = document.getElementById('saludoCliente');
+  const elDoc = document.getElementById('docCliente');
+  const elCorreo = document.getElementById('correoCliente');
+  const elTipoCuenta = document.getElementById('tipoCuentaCliente');
+  const elCelular = document.getElementById('celularCliente');
+
+  if (elSaludo) elSaludo.textContent = `Hola, ${clienteActivo.nombre_completo}`;
+  if (elDoc) elDoc.textContent = clienteActivo.dni;
+  if (elCorreo) elCorreo.textContent = clienteActivo.correo;
+  if (elTipoCuenta) elTipoCuenta.textContent = clienteActivo.tipo_cuenta;
+  if (elCelular) elCelular.textContent = clienteActivo.celular;
+
+  // Reemplazo automático en el DOM por si quedó algún dato fijo antiguo
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let nodo;
+  while ((nodo = walker.nextNode())) {
+    if (nodo.nodeValue.includes('Carlos Mendoza')) {
+      nodo.nodeValue = nodo.nodeValue.replace('Carlos Mendoza', clienteActivo.nombre_completo);
+    }
+    if (nodo.nodeValue.includes('45892310')) {
+      nodo.nodeValue = nodo.nodeValue.replace('45892310', clienteActivo.dni);
+    }
+    if (nodo.nodeValue.includes('carlos.mendoza@correo.com')) {
+      nodo.nodeValue = nodo.nodeValue.replace('carlos.mendoza@correo.com', clienteActivo.correo);
+    }
+  }
+}
+
+ 
 // =============================================
 // 6. BOTÓN DE CAMBIO DE TEMA
 // =============================================
