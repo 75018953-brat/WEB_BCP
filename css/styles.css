@@ -713,3 +713,24 @@ body.theme-blue a {
     color: #ff7800; /* Naranja BCP */
     border-bottom: 3px solid #ff7800;
 }
+
+/* Esto estiliza automáticamente todos los botones secundarios (Cancelar, Aclarar, etc.) */
+button[type="button"],
+button[type="reset"],
+.btn-cancelar {
+  background-color: #ffffff !important;
+  color: #ff7800 !important;
+  border: 1.5px solid #ff7800 !important;
+  padding: 10px 24px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  border-radius: 50px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+button[type="button"]:hover,
+button[type="reset"]:hover,
+.btn-cancelar:hover {
+  background-color: #fff4eb !important;
+}
