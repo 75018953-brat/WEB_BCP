@@ -600,7 +600,140 @@ function initTarjetaModule() {
   listar();
 }
 
+// 1. Inicializa Supabase con un nombre distinto a 'supabase' para evitar el error en la línea 1
 
+
+// Cambia esto si tu tabla en Supabase tiene otro nombre
+const TABLA_TARJETAS = "tarjetas";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("tarjeta-form");
+  const tabla = document.getElementById("tabla");
+  const resultDiv = document.getElementById("tarjeta-result");
+  const btnCancelar = document.getElementById("btnCancelar");
+  const titulo = document.getElementById("titulo");
+
+  // Solo ejecuta este bloque si estamos en tarjetas.html (evita errores en otras páginas)
+  if (!form) return;
+
+  // Cargar registros al abrir la página
+  listarTarjetas();
+
+  // Enviar formulario (Crear o Actualizar)
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const id = document.getElementById("id").value;
+    const datos = {
+      tipo_tarjeta: document.getElementById("tipoTarjeta").value,
+      dni: document.getElementById("dni").value.trim(),
+      ingresos: parseFloat(document.getElementById("ingresos").value),
+      celular: document.getElementById("celular").value.trim(),
+    };
+
+    resultDiv.textContent = "Procesando solicitud...";
+
+    try {
+      if (id) {
+        // Actualizar registro existente
+        const { error } = await db.from(TABLA_TARJETAS).update(datos).eq("id", id);
+        if (error) throw error;
+        resultDiv.textContent = "Solicitud actualizada correctamente.";
+      } else {
+        // Insertar nueva solicitud
+        const { error } = await db.from(TABLA_TARJETAS).insert([datos]);
+        if (error) throw error;
+        resultDiv.textContent = "¡Solicitud enviada con éxito!";
+      }
+
+      limpiarFormulario();
+      listarTarjetas();
+    } catch (err) {
+      console.error("Error al guardar:", err);
+      resultDiv.textContent = "Error al guardar: " + err.message;
+    }
+  });
+
+  // Botón Cancelar edición
+  if (btnCancelar) {
+    btnCancelar.addEventListener("click", limpiarFormulario);
+  }
+
+  function limpiarFormulario() {
+    form.reset();
+    document.getElementById("id").value = "";
+    if (titulo) titulo.textContent = "Solicitud de Tarjeta";
+    if (btnCancelar) btnCancelar.classList.add("oculto");
+  }
+
+  // Listar registros en <table id="tabla">
+  async function listarTarjetas() {
+    if (!tabla) return;
+
+    const { data, error } = await db
+      .from(TABLA_TARJETAS)
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error("Error al listar:", error);
+      return;
+    }
+
+    let html = `
+      <thead>
+        <tr>
+          <th>Tarjeta</th>
+          <th>DNI</th>
+          <th>Ingresos (S/)</th>
+          <th>Celular</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+    `;
+
+    data.forEach((item) => {
+      html += `
+        <tr>
+          <td>${item.tipo_tarjeta || ""}</td>
+          <td>${item.dni || ""}</td>
+          <td>${item.ingresos || 0}</td>
+          <td>${item.celular || ""}</td>
+          <td>
+            <button type="button" onclick='editarTarjeta(${JSON.stringify(item)})'>Editar</button>
+            <button type="button" onclick="eliminarTarjeta(${item.id})">Eliminar</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody>`;
+    tabla.innerHTML = html;
+  }
+
+  // Hacer funciones accesibles para los botones de la tabla
+  window.editarTarjeta = (item) => {
+    document.getElementById("id").value = item.id;
+    document.getElementById("tipoTarjeta").value = item.tipo_tarjeta;
+    document.getElementById("dni").value = item.dni;
+    document.getElementById("ingresos").value = item.ingresos;
+    document.getElementById("celular").value = item.celular;
+
+    if (titulo) titulo.textContent = "Editar Solicitud";
+    if (btnCancelar) btnCancelar.classList.remove("oculto");
+  };
+
+  window.eliminarTarjeta = async (id) => {
+    if (!confirm("¿Seguro que deseas eliminar esta solicitud?")) return;
+    const { error } = await db.from(TABLA_TARJETAS).delete().eq("id", id);
+    if (error) {
+      alert("Error al eliminar: " + error.message);
+      return;
+    }
+    listarTarjetas();
+  };
+});
 
 
 
