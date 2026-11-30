@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banca por Internet | BCP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <div class="header-top">
+        <a class="logo" href="index.html"><img src="img/logo.svg" alt="BCP" /></a>
+        <nav class="seg-nav">
+          <a href="index.html">Personas</a>
+          <a href="pymes.html">Pymes</a>
+          <a href="empresas.html">Empresas</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn-search" type="button" data-open-search>Buscar</button>
+          <a class="btn-banca" href="banca.html">Banca por Internet</a>
+          <button class="menu-toggle" type="button">☰</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Banca por Internet</h1>
+      <p>Ingresa a tu banca en línea. Esta pantalla es una demostración y no envía datos a ningún banco.</p>
+    </div>
+  </section>
+<form id="login-form">
+  <!-- Pestañas de selección -->
+  <div class="tabs-selector">
+    <button type="button" id="tab-persona" class="tab-btn active" onclick="switchFormTab('persona')">Persona</button>
+    <button type="button" id="tab-empresa" class="tab-btn" onclick="switchFormTab('empresa')">Empresa</button>
+  </div>
+
+  <!-- Pestaña Persona -->
+  <div data-pane="persona" id="pane-persona">
+    <div class="field">
+      <label for="documento">Tarjeta / Documento</label>
+      <input type="text" id="documento" placeholder="Número de tarjeta o DNI" required />
+    </div>
+    <div class="field">
+      <label for="clavePersona">Clave de internet de 6 dígitos</label>
+      <input type="password" id="clavePersona" maxlength="6" placeholder="••••••" required />
+    </div>
+  </div>
+
+  <!-- Pestaña Empresa -->
+  <div data-pane="empresa" id="pane-empresa" style="display:none">
+    <div class="field">
+      <label for="ruc">RUC</label>
+      <input type="text" id="ruc" maxlength="11" placeholder="RUC de la empresa" />
+    </div>
+    <div class="field">
+      <label for="usuarioEmpresa">Usuario</label>
+      <input type="text" id="usuarioEmpresa" placeholder="Usuario" />
+    </div>
+    <div class="field">
+      <label for="claveEmpresa">Clave</label>
+      <input type="password" id="claveEmpresa" placeholder="Clave" />
+    </div>
+  </div>
+
+  <input type="hidden" id="id" value="" />
+  <button class="btn-primary" type="submit">Ingresar</button>
+  <button type="button" id="btnCancelar" class="oculto">Cancelar</button>
+  <p class="note">Nunca te pediremos tu clave por correo, WhatsApp o redes.</p>
+  <div id="login-result" class="result"></div>
+</form>
+<script>
+  // Función para alternar requeridos al cambiar de pestaña
+  function switchFormTab(type) {
+    const panePersona = document.getElementById('pane-persona');
+    const paneEmpresa = document.getElementById('pane-empresa');
+    const tabPersona = document.getElementById('tab-persona');
+    const tabEmpresa = document.getElementById('tab-empresa');
+    
+    const docPersona = document.getElementById('documento');
+    const clavePersona = document.getElementById('clavePersona');
+    const rucEmpresa = document.getElementById('ruc');
+    const userEmpresa = document.getElementById('usuarioEmpresa');
+    const claveEmpresa = document.getElementById('claveEmpresa');
+
+    if (type === 'persona') {
+      panePersona.style.display = 'block';
+      paneEmpresa.style.display = 'none';
+      if(tabPersona) tabPersona.classList.add('active');
+      if(tabEmpresa) tabEmpresa.classList.remove('active');
+
+      docPersona.required = true;
+      clavePersona.required = true;
+      rucEmpresa.required = false;
+      userEmpresa.required = false;
+      claveEmpresa.required = false;
+    } else {
+      panePersona.style.display = 'none';
+      paneEmpresa.style.display = 'block';
+      if(tabEmpresa) tabEmpresa.classList.add('active');
+      if(tabPersona) tabPersona.classList.remove('active');
+
+      docPersona.required = false;
+      clavePersona.required = false;
+      rucEmpresa.required = true;
+      userEmpresa.required = true;
+      claveEmpresa.required = true;
+    }
+  }
+</script>
+<!-- Tabla para listar los registros -->
+<table id="tabla"></table>  <div class="panel login-box">
+    <div class="login-tabs">
+      <button type="button" class="active" data-tab="persona">Persona</button>
+      <button type="button" data-tab="empresa">Empresa</button>
+    </div>
+  
+  </div>
+  <div class="overlay" id="search-modal"><div class="modal"><button class="close-x" data-close="search-modal">×</button><h3>Buscar</h3><input class="search-input" id="search-q" /><div class="search-hits"><a href="index.html">Inicio</a><a href="cuenta.html">Cuenta digital</a></div></div></div>
+<!-- Carga Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Carga tu app.js desde la carpeta js -->
+  <script src="js/app.js"></script>
+
+
+<!-- Si aún no importas Supabase en banca.html, asegúrate de tener esta línea arriba de tu script -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // 1. Inicializa tu conexión (usa la misma URL y ANON_KEY que tienes en js/app.js)
+  const SUPABASE_URL = "TU_SUPABASE_URL";
+  const SUPABASE_KEY = "TU_SUPABASE_ANON_KEY";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  document.querySelector('form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const docIngresado = document.querySelector('input[type="text"]').value.trim();
+    const claveIngresada = document.querySelector('input[type="password"]').value.trim();
+
+    if (!docIngresado || !claveIngresada) {
+      alert("Por favor, ingresa tu documento/tarjeta y tu clave.");
+      return;
+    }
+
+    // 2. Consultar en Supabase la tabla donde guardas las cuentas
+    // Cambia 'cuentas', 'documento' y 'clave' por los nombres exactos de tu tabla
+    const { data, error } = await supabaseClient
+      .from('cuentas')
+      .select('*')
+      .eq('documento', docIngresado)
+      .eq('clave', claveIngresada)
+      .single();
+
+    if (error || !data) {
+      alert("Documento o clave incorrectos, o la cuenta no existe.");
+      console.error(error);
+      return;
+    }
+
+    // 3. Guardar el ID o documento del usuario validado y pasar a la siguiente página
+    localStorage.setItem("usuarioId", data.id);
+    window.location.href = "cuentadeusuario.html";
+  });
+</script>
+</script>
+</body>
+</html>
+
+

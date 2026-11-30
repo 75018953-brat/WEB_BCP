@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cuenta | BCP</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #202e44;
+    }
+
+    /* Barra superior */
+    header {
+      background-color: #ffffff;
+      padding: 15px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: #002a8d;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #ff7800;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #202e44;
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: 20px;
+    }
+
+    .nav-links a.active {
+      color: #ff7800;
+    }
+
+    .btn-salir {
+      background-color: #ff7800;
+      color: #ffffff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 25px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .btn-salir:hover {
+      background-color: #e06800;
+    }
+
+    /* Banner principal con degradado igual a la referencia */
+    .hero-banner {
+      background: linear-gradient(90deg, #ff7800 0%, #c84b11 48%, #072146 100%);
+      color: #ffffff;
+      padding: 45px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-info h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .hero-info p {
+      font-size: 15px;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 15px;
+    }
+
+    .badge-btn {
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .badge-btn.solid {
+      background-color: #ff7800;
+      border: none;
+    }
+
+    .saldo-destacado {
+      background-color: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      padding: 22px 30px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: right;
+    }
+
+    .saldo-destacado span {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+
+    .saldo-destacado h2 {
+      font-size: 34px;
+      margin-top: 5px;
+    }
+
+    /* Contenedor principal */
+    .container {
+      padding: 40px 8%;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 35px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #002a8d;
+      margin-bottom: 20px;
+    }
+
+    /* Cuadrícula de acciones rápidas */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .quick-item {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 10px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .quick-item:hover {
+      transform: translateY(-3px);
+    }
+
+    .quick-icon {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      background-color: #eef3fc;
+      color: #002a8d;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .quick-item p {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Tarjeta blanca de resumen de cuentas y datos personales */
+    .card-panel {
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #eef0f4;
+    }
+
+    .account-row:last-child {
+      border-bottom: none;
+    }
+
+    .account-name h4 {
+      font-size: 16px;
+      color: #002a8d;
+      margin-bottom: 4px;
+    }
+
+    .account-name span {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .account-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: #202e44;
+    }
+
+    /* Tabla de movimientos */
+    .movimientos-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .movimientos-table th {
+      text-align: left;
+      font-size: 12px;
+      color: #64748b;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .movimientos-table td {
+      padding: 12px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .monto-positivo {
+      color: #16a34a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .monto-negativo {
+      color: #dc2626;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .hero-banner { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de navegación -->
+  <header>
+    <div class="nav-left">
+      <div class="logo">BCP <span>&gt;</span></div>
+      <nav class="nav-links">
+        <a href="#" class="active">Mis Cuentas</a>
+        <a href="#">Transferencias</a>
+        <a href="#">Pago de Servicios</a>
+        <a href="#">Tarjetas</a>
+      </nav>
+    </div>
+    <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+  </header>
+
+  <!-- Banner superior naranja/azul -->
+  <section class="hero-banner">
+    <div class="hero-info">
+      <h1>Hola, <span id="nombreCliente">Carlos Mendoza</span></h1>
+      <p>Documento registrado: <strong id="docCliente">45892310</strong> • Último acceso: Hoy</p>
+      <div class="hero-badges">
+        <button class="badge-btn solid">Transferir dinero</button>
+        <button class="badge-btn">Ver estado de cuenta</button>
+      </div>
+    </div>
+    <div class="saldo-destacado">
+      <span>Saldo Total Disponible</span>
+      <h2>S/ 12,450.80</h2>
+    </div>
+  </section>
+
+  <!-- Contenido principal -->
+  <main class="container">
+    
+    <!-- Columna Izquierda: Accesos rápidos y movimientos -->
+    <div>
+      <h2 class="section-title">¿Qué necesitas hacer hoy?</h2>
+      <div class="quick-grid">
+        <div class="quick-item">
+          <div class="quick-icon">⇄</div>
+          <p>Transferir</p>
+        </div>
+        <div class="quick-item">
+          <div class="quick-icon">🧾</div>
+          <p>Pagar Servicios</p>
+        </div>
+        <div class="quick-item">
+          <div class="quick-icon">💳</div>
+          <p>Mis Tarjetas</p>
+        </div>
+        <div class="quick-item">
+          <div class="quick-icon">📱</div>
+          <p>Yape / Plin</p>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-title" style="font-size: 18px;">Últimos movimientos</h3>
+        <table class="movimientos-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Descripción</th>
+              <th style="text-align: right;">Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>30/11</td>
+              <td>Transferencia recibida - Juan Pérez</td>
+              <td class="monto-positivo">+ S/ 850.00</td>
+            </tr>
+            <tr>
+              <td>28/11</td>
+              <td>Pago Luz del Sur</td>
+              <td class="monto-negativo">- S/ 142.50</td>
+            </tr>
+            <tr>
+              <td>25/11</td>
+              <td>Compra Supermercado</td>
+              <td class="monto-negativo">- S/ 215.20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Productos y datos de la cuenta -->
+    <div>
+      <h2 class="section-title">Resumen de tus cuentas</h2>
+      <div class="card-panel">
+        <div class="account-row">
+          <div class="account-name">
+            <h4>Cuenta Digital Soles</h4>
+            <span>N° 191-98456210-0-45 • CCI: 00219119845621004552</span>
+          </div>
+          <div class="account-amount">S/ 8,250.80</div>
+        </div>
+
+        <div class="account-row">
+          <div class="account-name">
+            <h4>Cuenta Ahorro Premio</h4>
+            <span>N° 191-33210984-0-12 • CCI: 00219113321098401258</span>
+          </div>
+          <div class="account-amount">S/ 4,200.00</div>
+        </div>
+
+        <div class="account-row">
+          <div class="account-name">
+            <h4>Tarjeta de Crédito Visa Clásica</h4>
+            <span>4557 •••• •••• 8821 • Línea disponible</span>
+          </div>
+          <div class="account-amount" style="color: #002a8d;">S/ 5,000.00</div>
+        </div>
+
+        <div class="account-row">
+          <div class="account-name">
+            <h4>Correo afiliado</h4>
+            <span>carlos.mendoza@correo.com</span>
+          </div>
+          <span style="color: #16a34a; font-weight: 700; font-size: 13px;">✔ Verificado</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Recuperar el DNI/Tarjeta ingresado en banca.html
+    const docGuardado = localStorage.getItem("usuarioDoc");
+    if (docGuardado) {
+      document.getElementById("docCliente").textContent = docGuardado;
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem("usuarioDoc");
+      window.location.href = "banca.html";
+    }
+  </script>
+
+</body>
+</html>

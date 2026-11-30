@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuenta Digital | BCP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <div class="header-top">
+        <a class="logo" href="index.html"><img src="img/logo.svg" alt="BCP" /></a>
+        <nav class="seg-nav"><a href="index.html">Personas</a><a href="pymes.html">Pymes</a><a href="empresas.html">Empresas</a></nav>
+        <div class="header-actions">
+          <button class="btn-search" type="button" data-open-search>Buscar</button>
+          <a class="btn-banca" href="banca.html">Banca por Internet</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Abre tu Cuenta Digital</h1>
+      <p>Sin comisiones de mantenimiento. 100% digital, en minutos.</p>
+    </div>
+  </section>
+  <div class="panel">
+   <form id="cuenta-form">
+  <!-- Campo oculto para almacenar el ID cuando se edita -->
+  <input type="hidden" id="id" value="" />
+
+  <h3 id="titulo">Apertura de Cuenta</h3>
+
+  <div class="field">
+    <label>Nombres y apellidos</label>
+    <input type="text" id="nombreCompleto" required placeholder="Nombres y Apellidos" />
+  </div>
+
+  <div class="field">
+    <label>DNI</label>
+    <input type="text" id="dni" required maxlength="8" placeholder="Número de DNI" />
+  </div>
+
+  <div class="field">
+    <label>Celular</label>
+    <input type="text" id="celular" required placeholder="Número de celular" />
+  </div>
+
+  <div class="field">
+    <label>Correo</label>
+    <input type="email" id="correo" required placeholder="ejemplo@correo.com" />
+  </div>
+
+  <div class="field">
+    <label>Tipo de cuenta</label>
+    <select id="tipoCuenta" required>
+      <option value="Cuenta de ahorros soles">Cuenta de ahorros soles</option>
+      <option value="Cuenta de ahorros dólares">Cuenta de ahorros dólares</option>
+      <option value="Cuenta corriente">Cuenta corriente</option>
+    </select>
+  </div>
+
+  <button class="btn-primary" type="submit">Continuar</button>
+  <button type="button" id="btnCancelar" class="oculto">Cancelar</button>
+
+  <div id="cuenta-result" class="result"></div>
+</form>
+
+<!-- Tabla para mostrar las cuentas registradas -->
+<table id="tabla"></table>
+  </div>
+  <div class="overlay" id="search-modal"><div class="modal"><button class="close-x" data-close="search-modal">×</button><h3>Buscar</h3><input class="search-input" /></div></div>
+<!-- Carga Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Carga tu app.js desde la carpeta js -->
+  <script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "TU_SUPABASE_URL";
+  const SUPABASE_KEY = "TU_SUPABASE_ANON_KEY";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function cargarDatosCuenta() {
+    const usuarioId = localStorage.getItem("usuarioId");
+
+    // Si no hay sesión iniciada, regresar a banca.html
+    if (!usuarioId) {
+      window.location.href = "banca.html";
+      return;
+    }
+
+    // Jalar los datos frescos del usuario desde Supabase
+    const { data: cuenta, error } = await supabaseClient
+      .from('cuentas')
+      .select('*')
+      .eq('id', usuarioId)
+      .single();
+
+    if (error || !cuenta) {
+      alert("Error al cargar los datos de la cuenta.");
+      window.location.href = "banca.html";
+      return;
+    }
+
+    // Mostrar los datos de Supabase en la interfaz
+    // (Ajusta los nombres cuenta.nombre, cuenta.saldo, etc. a las columnas de tu tabla)
+    document.getElementById("nombreCliente").textContent = cuenta.nombre || "Cliente BCP";
+    document.getElementById("docCliente").textContent = cuenta.documento || "";
+    
+    if (cuenta.saldo !== undefined) {
+      document.querySelector(".saldo-destacado h2").textContent = `S/ ${Number(cuenta.saldo).toFixed(2)}`;
+    }
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem("usuarioId");
+    window.location.href = "banca.html";
+  }
+
+  // Ejecutar al cargar la página
+  cargarDatosCuenta();
+</script>
+</body>
+</html>
